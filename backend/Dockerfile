@@ -1,0 +1,15 @@
+FROM golang:1.22-alpine AS builder
+WORKDIR /app
+COPY go.mod ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -o /server ./cmd/server
+
+FROM alpine:3.20
+WORKDIR /app
+COPY --from=builder /server /app/server
+EXPOSE 8080
+ENV PORT=8080
+ENV DATA_DIR=/data
+VOLUME ["/data"]
+CMD ["/app/server"]

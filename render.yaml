@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: atelier-canvas-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: DATA_DIR
+        value: "/data"
+      - key: JWT_SECRET
+        generateValue: true
+    disk:
+      name: atelier-data
+      mountPath: /data
+      sizeGB: 1
+
+  - type: web
+    name: atelier-canvas-web
+    runtime: docker
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        fromService:
+          type: web
+          name: atelier-canvas-api
+          property: hostport
